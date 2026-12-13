@@ -67,6 +67,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .ctl-group { display: grid; gap: 4px; }
 .more { display: none; font: inherit; font-size: .8rem; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; color: var(--ink-2); cursor: pointer; }
 @media (max-width: 640px) {
+  .plot-frame { position: relative; }
+  .plot-frame > .angle-slider {
+    position: absolute; z-index: 2; inset: 0 4px auto;
+    grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px;
+  }
+  .plot-frame > .angle-slider output { min-width: 4ch; text-align: right; }
+  .plot-frame > .angle-slider input { height: 32px; margin: 0; touch-action: pan-y; }
   .controls { padding: 10px 12px; gap: 10px 20px; }
   .controls .minor { display: none; }
   .controls.open .minor { display: grid; }
@@ -110,7 +117,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   <div class="grid">
     <section class="panel" aria-label="g_λ のグラフ">
       <h2>$g_\lambda(x,y)$</h2>
-      <div id="main"><div class="loading">グラフを読み込み中…</div></div>
+      <div class="plot-frame" id="plotFrame">
+        <div id="main"><div class="loading">グラフを読み込み中…</div></div>
+      </div>
       <p class="cap">高さ（と色）が $g_\lambda$ の値。青が負、赤が正、灰色が $0$。底面の破線は $g_\lambda=0$ となる円板の境界、黒線は原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ の値。ドラッグで回転、スクロール（スマホでは 2 本指）で拡大。</p>
     </section>
     <section class="controls" id="controls" aria-label="パラメータ">
@@ -120,8 +129,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
         <input id="lam" type="range" min="0.1" max="3" step="0.01" value="1">
       </div>
       <div class="ctl" style="flex: 2 1 400px">
-        <label for="th"><span>直線の向き $\theta$（度）</span><output id="thOut" for="th">0°</output></label>
-        <input id="th" type="range" min="0" max="360" step="1" value="0">
+        <div class="ctl angle-slider" id="angleSlider">
+          <label for="th"><span>直線の向き $\theta$（度）</span><output id="thOut" for="th">0°</output></label>
+          <input id="th" type="range" min="0" max="360" step="1" value="0">
+        </div>
         <div class="throw">
           <button type="button" data-d="-1">−1°</button>
           <input id="thNum" type="number" step="any" value="0" aria-label="θ を数字で入力（度）">
@@ -228,7 +239,16 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
     return { ink: tok("--ink"), ink2: tok("--ink-2"), ink3: tok("--ink-3"), rule: tok("--rule"), surface: tok("--surface"),
       neg: tok("--pole-neg"), pos: tok("--pole-pos"), mid: tok("--mid"), accent: tok("--accent"), mono: tok("--font-mono"), body: tok("--font-body") };
   }
-  const narrow = () => window.matchMedia("(max-width: 640px)").matches;
+  const mobileLayout = window.matchMedia("(max-width: 640px)");
+  const narrow = () => mobileLayout.matches;
+  const angleSlider = $("angleSlider");
+  const angleControls = angleSlider.parentElement;
+  function placeAngleSlider() {
+    if (narrow()) $("plotFrame").prepend(angleSlider);
+    else angleControls.prepend(angleSlider);
+  }
+  placeAngleSlider();
+  mobileLayout.addEventListener("change", () => { placeAngleSlider(); render(); });
   const cfg = () => ({ responsive: true, displaylogo: false, displayModeBar: !narrow() });
   function baseLayout(C) {
     return { paper_bgcolor: C.surface, plot_bgcolor: C.surface, font: { family: C.body, color: C.ink2, size: 12 },
@@ -280,6 +300,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
         xaxis: axis(C, "<i>x</i>", { range: [-R, R], constrain: "domain" }),
         yaxis: axis(C, "<i>y</i>", { range: [-R, R], scaleanchor: "x", scaleratio: 1 }),
       });
+      if (narrow()) layout.margin.t = angleSlider.offsetHeight + 4;
       Plotly.react("main", traces, layout, cfg());
     } else {
       const xs = grid(161, R);
