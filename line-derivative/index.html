@@ -111,7 +111,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
     <section class="panel" aria-label="g_λ のグラフ">
       <h2>$g_\lambda(x,y)$</h2>
       <div id="main"><div class="loading">グラフを読み込み中…</div></div>
-      <p class="cap">高さ（と色）が $g_\lambda$ の値．青が負，赤が正，灰色が $0$．底面の破線は $g_\lambda=0$ となる円板の境界，黒線は原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ の値．ドラッグで回転，スクロール（スマホでは 2 本指）で拡大．</p>
+      <p class="cap">高さ（と色）が $g_\lambda$ の値。青が負、赤が正、灰色が $0$。底面の破線は $g_\lambda=0$ となる円板の境界、黒線は原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ の値。ドラッグで回転、スクロール（スマホでは 2 本指）で拡大。</p>
     </section>
     <section class="controls" id="controls" aria-label="パラメータ">
       <button type="button" id="more" class="more" aria-expanded="false">λ・表示範囲・3D/平面 ▾</button>
@@ -155,7 +155,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
       </section>
       <section class="panel" aria-label="直線に沿った微分">
         <h2>微分 $h(\theta)=\left.\dfrac{d}{dt}\right|_{t=0} g_\lambda(t\cos\theta,\,t\sin\theta)$</h2>
-        <p class="cap">$\theta=0^\circ$ で $1$，$\theta=180^\circ$ で $-1$，それ以外では $0$．</p>
+        <p class="cap">$\theta=0^\circ$ で $1$、$\theta=180^\circ$ で $-1$、それ以外では $0$。</p>
         <div id="deriv"></div>
       </section>
     </div>
@@ -163,21 +163,21 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
   <section class="intro" aria-labelledby="intro-title">
     <h2 id="intro-title">どんな意味で滑らかか</h2>
-    <p>平面に <i>pencil diffeology</i> を入れると，実数値関数の滑らかさは二つの条件で決まります．
-    原点の外では通常の意味で滑らかであり，原点を通るどの直線に制限しても，その直線上で滑らかであることです．</p>
-    <p>図に示した関数 $g_\lambda$（$\lambda>0$）はこの二つの条件を満たします．
-    $x$ 軸上では $g_\lambda(x,0)=x$ で，原点を通るほかの直線上では原点の近くで恒等的に $0$ です．
-    直線の向きを $0^\circ$ に合わせて「+1°」を押すと，原点での傾き（方向微分）が $1$ から $0$ に変わります．
-    どれほど小さく傾けても同じです．</p>
+    <p>平面に <i>pencil diffeology</i> を入れると、実数値関数の滑らかさは二つの条件で決まります。
+    原点の外では通常の意味で滑らかであり、原点を通るどの直線に制限しても、その直線上で滑らかであることです。</p>
+    <p>図に示した関数 $g_\lambda$（$\lambda>0$）はこの二つの条件を満たします。
+    $x$ 軸上では $g_\lambda(x,0)=x$ で、原点を通るほかの直線上では原点の近くで恒等的に $0$ です。
+    直線の向きを $0^\circ$ に合わせて「+1°」を押すと、原点での傾き（方向微分）が $1$ から $0$ に変わります。
+    どれほど小さく傾けても同じです。</p>
   </section>
   <div class="formula"><div>$$g_\lambda(x,y)=\begin{cases}x\,\rho\!\left(\dfrac{\lambda y}{x^2+y^2}\right)&((x,y)\ne(0,0))\\[4pt]0&((x,y)=(0,0))\end{cases}$$</div><div>$$\rho(u)=\begin{cases}\exp\!\left(-\dfrac{u^2}{1-u^2}\right)&(|u|<1)\\[4pt]0&(|u|\ge1)\end{cases}$$</div></div>
 
   <section class="notes" aria-label="計算">
-    <p>直線 $t(\cos\theta,\sin\theta)$ に沿って $\dfrac{\lambda y}{x^2+y^2}=\dfrac{\lambda\sin\theta}{t}$．$\sin\theta\ne0$ なら $|t|\le\lambda|\sin\theta|$ で $\left|\dfrac{\lambda\sin\theta}{t}\right|\ge1$ となり，原点の近くで $g_\lambda=0$．よって微分は $0$．</p>
-    <p>$x$ 軸上（$\sin\theta=0$）では $g_\lambda(t\cos\theta,0)=t\cos\theta$ なので，微分は $\cos\theta=\pm1$．</p>
-    <p>$g_\lambda=0$ となるのは，$x$ 軸に原点で接する 2 つの円板（直径 $\lambda$）の内側．直線を $x$ 軸に近づけるほど，円板に入る区間 $|t|\le\lambda|\sin\theta|$ は短くなる．</p>
-    <p>この方向微分は，単位円上の関数としては $x$ 軸の正負の向きで不連続です．それでも，単位円を可算個の閉集合で覆い，各閉集合上では連続にできます（$\sigma$-連続性）．
-    $\lambda=1$ が <a href="https://arxiv.org/html/2608.01687v1#S4.Thmthm4">Masaki Taho, <cite>The Zariski Cotangent Space at the Origin of the Pencil Diffeological Space</cite>, Example 4.4</a> の場合です．</p>
+    <p>直線 $t(\cos\theta,\sin\theta)$ に沿って $\dfrac{\lambda y}{x^2+y^2}=\dfrac{\lambda\sin\theta}{t}$。$\sin\theta\ne0$ なら $|t|\le\lambda|\sin\theta|$ で $\left|\dfrac{\lambda\sin\theta}{t}\right|\ge1$ となり、原点の近くで $g_\lambda=0$。よって微分は $0$。</p>
+    <p>$x$ 軸上（$\sin\theta=0$）では $g_\lambda(t\cos\theta,0)=t\cos\theta$ なので、微分は $\cos\theta=\pm1$。</p>
+    <p>$g_\lambda=0$ となるのは、$x$ 軸に原点で接する 2 つの円板（直径 $\lambda$）の内側。直線を $x$ 軸に近づけるほど、円板に入る区間 $|t|\le\lambda|\sin\theta|$ は短くなる。</p>
+    <p>この方向微分は、単位円上の関数としては $x$ 軸の正負の向きで不連続です。それでも、単位円を可算個の閉集合で覆い、各閉集合上では連続にできます（$\sigma$-連続性）。
+    $\lambda=1$ が <a href="https://arxiv.org/html/2608.01687v1#S4.Thmthm4">Masaki Taho, <cite>The Zariski Cotangent Space at the Origin of the Pencil Diffeological Space</cite>, Example 4.4</a> の場合です。</p>
   </section>
 </div>
 
