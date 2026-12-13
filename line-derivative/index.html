@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>直線に沿った微分 g_λ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #8a8983; --rule: #dcdbd5;
+  --accent: #2a78d6; --pole-neg: #2a78d6; --pole-pos: #d64a3a; --mid: #f0efec; --chip-in: #e7efe4; --chip-out: #f6e6e1;
+  --font-display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86;
+    --rule: #33332f; --accent: #3987e5; --pole-neg: #3987e5; --pole-pos: #e0604f; --mid: #383835;
+    --chip-in: #22301f; --chip-out: #3a2420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86;
+  --rule: #33332f; --accent: #3987e5; --pole-neg: #3987e5; --pole-pos: #e0604f; --mid: #383835;
+  --chip-in: #22301f; --chip-out: #3a2420; color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px;
+}
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+.formula { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2.5em; overflow-x: auto; font-size: 1rem; color: var(--ink-2); margin: 4px 0 0; overflow-wrap: anywhere; }
+.formula i { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); }
+.controls {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; box-shadow: 0 6px 12px -10px rgba(0,0,0,.35);
+  display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: start;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px;
+}
+.ctl { display: grid; gap: 4px; min-width: 0; flex: 1 1 220px; }
+.ctl label { font-size: .8rem; color: var(--ink-2); letter-spacing: .04em; display: flex; justify-content: space-between; gap: 8px; }
+.ctl output { font-family: var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: .85rem; padding: 6px 12px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.throw { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.throw button { font: inherit; font-size: .8rem; padding: 3px 9px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.throw button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.throw input { width: 6.5em; font: inherit; font-family: var(--font-mono); font-size: .85rem; padding: 2px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.throw .sep { width: 6px; }
+.ctl-group { display: grid; gap: 4px; }
+.more { display: none; font: inherit; font-size: .8rem; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; color: var(--ink-2); cursor: pointer; }
+@media (max-width: 640px) {
+  .controls { padding: 10px 12px; gap: 10px 20px; }
+  .controls .minor { display: none; }
+  .controls.open .minor { display: grid; }
+  .more { display: inline-block; order: 99; }
+  .throw input { font-size: 16px; width: 5.5em; }
+  .throw button { padding: 4px 9px; }
+  #main { height: 96vw; min-height: 0; }
+  #along, #deriv { height: 230px; }
+  h1 { font-size: 1.2rem; }
+  .formula { font-size: .9rem; }
+  .panel { padding: 10px 6px 4px; }
+}
+.ctl-group span { font-size: .8rem; color: var(--ink-2); letter-spacing: .04em; }
+.grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 12px 6px; min-width: 0; }
+.panel h2 { font-size: .95rem; font-weight: 600; margin: 2px 4px 2px; }
+.panel p.cap { font-size: .82rem; color: var(--ink-2); margin: 0 4px 6px; }
+#main { width: 100%; height: min(calc(100vh - 230px), 820px); min-height: 340px; }
+.side { display: grid; gap: 18px; min-width: 0; }
+#along, #deriv { width: 100%; height: 260px; }
+.readout { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 4px 4px 8px; font-size: .85rem; }
+.readout b { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip { font-size: .78rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--rule); }
+.chip.out { background: var(--chip-in); }
+.chip.in { background: var(--chip-out); }
+.notes { max-width: 72ch; color: var(--ink-2); font-size: .9rem; display: grid; gap: 6px; }
+.notes p { margin: 0; }
+.notes code { font-family: var(--font-mono); color: var(--ink); font-size: .88em; }
+.loading { color: var(--ink-3); font-size: .85rem; padding: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>直線に沿った微分 $g_\lambda$</h1>
+    <div class="formula"><div>$$g_\lambda(x,y)=x\,\rho\!\left(\frac{\lambda y}{x^2+y^2}\right),$$</div><div>$$\rho(u)=\begin{cases}\exp\!\left(-\dfrac{u^2}{1-u^2}\right)&(|u|<1)\\[4pt]0&(|u|\ge1)\end{cases}$$</div></div>
+  </header>
+
+  <section class="controls" id="controls" aria-label="パラメータ">
+    <button type="button" id="more" class="more" aria-expanded="false">λ・表示範囲・3D/平面 ▾</button>
+    <div class="ctl minor">
+      <label for="lam"><span>$\lambda$（円板の直径）</span><output id="lamOut" for="lam">1.00</output></label>
+      <input id="lam" type="range" min="0.1" max="3" step="0.01" value="1">
+    </div>
+    <div class="ctl" style="flex: 2 1 400px">
+      <label for="th"><span>直線の向き $\theta$（度）</span><output id="thOut" for="th">0°</output></label>
+      <input id="th" type="range" min="0" max="360" step="1" value="0">
+      <div class="throw">
+        <button type="button" data-d="-1">−1°</button>
+        <input id="thNum" type="number" step="any" value="0" aria-label="θ を数字で入力（度）">
+        <button type="button" data-d="1">+1°</button>
+        <span class="sep"></span>
+        <button type="button" data-set="0">0°</button>
+        <button type="button" data-set="90">90°</button>
+        <button type="button" data-set="180">180°</button>
+      </div>
+    </div>
+    <div class="ctl minor">
+      <label for="R"><span>表示範囲 $[-R,R]^2$</span><output id="ROut" for="R">1.00</output></label>
+      <input id="R" type="range" min="0.1" max="2" step="0.05" value="1">
+    </div>
+    <div class="ctl-group minor">
+      <span>表示</span>
+      <div class="seg" role="group" aria-label="表示の切り替え">
+        <button id="v3d" type="button" aria-pressed="true">3D</button>
+        <button id="v2d" type="button" aria-pressed="false">平面（色）</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-label="g_λ のグラフ">
+      <h2>$g_\lambda(x,y)$</h2>
+      <div id="main"><div class="loading">グラフを読み込み中…</div></div>
+      <p class="cap">高さ（と色）が $g_\lambda$ の値．青が負，赤が正，灰色が $0$．底面の破線は $g_\lambda=0$ となる円板の境界，黒線は原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ の値．ドラッグで回転，スクロール（スマホでは 2 本指）で拡大．</p>
+    </section>
+    <div class="side">
+      <section class="panel" aria-label="直線に沿った値">
+        <h2>直線に沿った値 $t\mapsto g_\lambda(t\cos\theta,\,t\sin\theta)$</h2>
+        <div class="readout">
+          <span>原点での傾き $h(\theta)=$ <b id="slope">–</b></span>
+          <span id="chip" class="chip">–</span>
+        </div>
+        <div id="along"></div>
+      </section>
+      <section class="panel" aria-label="直線に沿った微分">
+        <h2>微分 $h(\theta)=\left.\dfrac{d}{dt}\right|_{t=0} g_\lambda(t\cos\theta,\,t\sin\theta)$</h2>
+        <p class="cap">$\theta=0^\circ$ で $1$，$\theta=180^\circ$ で $-1$，それ以外では $0$．</p>
+        <div id="deriv"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="notes" aria-label="計算">
+    <p>直線 $t(\cos\theta,\sin\theta)$ に沿って $\dfrac{\lambda y}{x^2+y^2}=\dfrac{\lambda\sin\theta}{t}$．$\sin\theta\ne0$ なら $|t|\le\lambda|\sin\theta|$ で $\left|\dfrac{\lambda\sin\theta}{t}\right|\ge1$ となり，原点の近くで $g_\lambda=0$．よって微分は $0$．</p>
+    <p>$x$ 軸上（$\sin\theta=0$）では $g_\lambda(t\cos\theta,0)=t\cos\theta$ なので，微分は $\cos\theta=\pm1$．</p>
+    <p>$g_\lambda=0$ となるのは，$x$ 軸に原点で接する 2 つの円板（直径 $\lambda$）の内側．直線を $x$ 軸に近づけるほど，円板に入る区間 $|t|\le\lambda|\sin\theta|$ は短くなる．</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const typeset = (el) => {
+    if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+  };
+  typeset(document.querySelector(".wrap"));
+  const rho = (u) => (Math.abs(u) < 1 ? Math.exp(-u * u / (1 - u * u)) : 0);
+  const g = (x, y, lam) => { const r2 = x * x + y * y; return r2 === 0 ? 0 : x * rho(lam * y / r2); };
+  const rad = (d) => (d * Math.PI) / 180;
+  // h(θ): 1 at θ ≡ 0, −1 at θ ≡ 180, 0 otherwise (θ in degrees, slider steps are exact multiples of 0.5)
+  const h = (d) => { const m = ((d % 360) + 360) % 360; return m === 0 ? 1 : m === 180 ? -1 : 0; };
+
+  const state = { lam: 1, th: 0, R: 1, mode: "3d", camera: { eye: { x: -1.9, y: -0.9, z: 1.1 }, center: { x: 0, y: 0, z: 0 }, up: { x: 0, y: 0, z: 1 } } };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  if (window.matchMedia("(max-width: 640px)").matches) { const e = state.camera.eye; e.x *= 1.3; e.y *= 1.3; e.z *= 1.3; }
+
+  function captureCamera() {
+    const gd = $("main");
+    try {
+      const sc = gd && gd._fullLayout && gd._fullLayout.scene && gd._fullLayout.scene._scene;
+      if (sc && typeof sc.getCamera === "function") {
+        const cam = sc.getCamera();
+        const ok = (v) => v && typeof v.x === "number" && typeof v.y === "number" && typeof v.z === "number";
+        if (cam && ok(cam.eye) && ok(cam.center) && ok(cam.up)) { state.camera = clone({ eye: cam.eye, center: cam.center, up: cam.up }); return; }
+      }
+    } catch (e) {}
+    const cur = gd && gd.layout && gd.layout.scene && gd.layout.scene.camera;
+    if (cur && cur.eye) state.camera = clone(cur);
+  }
+  function hookCamera() {
+    const gd = $("main");
+    if (!gd || typeof gd.on !== "function" || gd.__camHooked) return;
+    const save = (ev) => { if (ev && ev["scene.camera"] && ev["scene.camera"].eye) state.camera = clone(ev["scene.camera"]); };
+    gd.on("plotly_relayout", save);
+    gd.on("plotly_relayouting", save);
+    gd.__camHooked = true;
+  }
+
+  function tok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function colors() {
+    return { ink: tok("--ink"), ink2: tok("--ink-2"), ink3: tok("--ink-3"), rule: tok("--rule"), surface: tok("--surface"),
+      neg: tok("--pole-neg"), pos: tok("--pole-pos"), mid: tok("--mid"), accent: tok("--accent"), mono: tok("--font-mono"), body: tok("--font-body") };
+  }
+  const narrow = () => window.matchMedia("(max-width: 640px)").matches;
+  const cfg = () => ({ responsive: true, displaylogo: false, displayModeBar: !narrow() });
+  function baseLayout(C) {
+    return { paper_bgcolor: C.surface, plot_bgcolor: C.surface, font: { family: C.body, color: C.ink2, size: 12 },
+      margin: narrow() ? { l: 40, r: 8, t: 6, b: 36 } : { l: 48, r: 16, t: 10, b: 40 },
+      hoverlabel: { bgcolor: C.surface, bordercolor: C.rule, font: { family: C.mono, color: C.ink } },
+      showlegend: false, uirevision: "keep" };
+  }
+  function axis(C, title, extra) {
+    return Object.assign({ title: { text: title, font: { size: 12, color: C.ink2 } }, color: C.ink2, gridcolor: C.rule,
+      zerolinecolor: C.ink3, zerolinewidth: 1, linecolor: C.rule, tickfont: { family: C.mono, size: 11 } }, extra || {});
+  }
+  function grid(N, R) { const xs = new Array(N); for (let i = 0; i < N; i++) xs[i] = -R + (2 * R * i) / (N - 1); return xs; }
+  function circles(lam) {
+    const a = [], b = [], r = lam / 2;
+    for (let i = 0; i <= 200; i++) {
+      const ph = (2 * Math.PI * i) / 200;
+      a.push([r * Math.cos(ph), r + r * Math.sin(ph)]);
+      b.push([r * Math.cos(ph), -r - r * Math.sin(ph)]);
+    }
+    return [a, b];
+  }
+  // points of the line t ↦ t(cos θ, sin θ) inside the square [−R, R]²
+  function linePts(R) {
+    const c = Math.cos(rad(state.th)), s = Math.sin(rad(state.th));
+    const T = R / Math.max(Math.abs(c), Math.abs(s));
+    const ts = [], xs = [], ys = [];
+    for (let i = 0; i <= 600; i++) { const t = -T + (2 * T * i) / 600; ts.push(t); xs.push(t * c); ys.push(t * s); }
+    // include t = 0 exactly
+    return { ts, xs, ys };
+  }
+
+  function drawMain(C) {
+    const { lam, R } = state;
+    const scale = [[0, C.neg], [0.5, C.mid], [1, C.pos]];
+    const L = linePts(R);
+    const [ca, cb] = circles(lam);
+    if (state.mode === "2d") {
+      const xs = grid(241, R);
+      const z = xs.map((y) => xs.map((x) => g(x, y, lam)));
+      const traces = [
+        { type: "heatmap", x: xs, y: xs, z, zmin: -R, zmax: R, colorscale: scale, zsmooth: "best",
+          colorbar: { thickness: 10, outlinewidth: 0, tickfont: { family: C.mono, size: 10, color: C.ink2 } },
+          hovertemplate: "x = %{x:.3f}<br>y = %{y:.3f}<br>g = %{z:.4f}<extra></extra>" },
+        { type: "scatter", mode: "lines", x: ca.map((p) => p[0]), y: ca.map((p) => p[1]), line: { color: C.ink2, width: 1.5, dash: "dash" }, hoverinfo: "skip" },
+        { type: "scatter", mode: "lines", x: cb.map((p) => p[0]), y: cb.map((p) => p[1]), line: { color: C.ink2, width: 1.5, dash: "dash" }, hoverinfo: "skip" },
+        { type: "scatter", mode: "lines", x: L.xs, y: L.ys, line: { color: C.ink, width: 2 }, hoverinfo: "skip" },
+      ];
+      const layout = Object.assign(baseLayout(C), {
+        xaxis: axis(C, "<i>x</i>", { range: [-R, R], constrain: "domain" }),
+        yaxis: axis(C, "<i>y</i>", { range: [-R, R], scaleanchor: "x", scaleratio: 1 }),
+      });
+      Plotly.react("main", traces, layout, cfg());
+    } else {
+      const xs = grid(161, R);
+      const z = xs.map((y) => xs.map((x) => g(x, y, lam)));
+      const clip = (pts) => pts.filter((p) => Math.abs(p[0]) <= R && Math.abs(p[1]) <= R);
+      const disk = (pts) => { const q = clip(pts); return { type: "scatter3d", mode: "lines", x: q.map((p) => p[0]), y: q.map((p) => p[1]),
+        z: q.map(() => 0), line: { color: C.ink2, width: 3, dash: "dash" }, hoverinfo: "skip" }; };
+      const traces = [
+        { type: "surface", x: xs, y: xs, z, cmin: -R, cmax: R, colorscale: scale, showscale: false,
+          hovertemplate: "x = %{x:.3f}<br>y = %{y:.3f}<br>g = %{z:.4f}<extra></extra>", contours: { z: { show: false } } },
+        { type: "scatter3d", mode: "lines", x: L.xs, y: L.ys, z: L.xs.map((x, i) => g(x, L.ys[i], lam)), line: { color: C.ink, width: 6 }, hoverinfo: "skip" },
+        disk(ca), disk(cb),
+      ];
+      const ax = (t) => ({ title: { text: t }, color: C.ink2, gridcolor: C.rule, zerolinecolor: C.ink3, backgroundcolor: C.surface, showbackground: true });
+      const layout = Object.assign(baseLayout(C), {
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        scene: { xaxis: Object.assign(ax("<i>x</i>"), { range: [-R, R] }), yaxis: Object.assign(ax("<i>y</i>"), { range: [-R, R] }),
+                 zaxis: Object.assign(ax("<i>g</i><sub>λ</sub>"), { range: [-R, R] }), aspectmode: "cube", uirevision: "keep" },
+      });
+      captureCamera();
+      layout.scene.camera = clone(state.camera);
+      Plotly.react("main", traces, layout, cfg()).then(hookCamera);
+    }
+  }
+
+  function drawAlong(C) {
+    const { lam, th, R } = state;
+    const c = Math.cos(rad(th)), s = Math.sin(rad(th));
+    const ts = [], vs = [];
+    for (let i = 0; i <= 800; i++) { const t = -R + (2 * R * i) / 800; ts.push(t); vs.push(g(t * c, t * s, lam)); }
+    const k = h(th);
+    const traces = [
+      { type: "scatter", mode: "lines", x: [-R, R], y: [-k * R, k * R], line: { color: C.ink3, width: 1.5, dash: "dash" }, hoverinfo: "skip" },
+      { type: "scatter", mode: "lines", x: ts, y: vs, line: { color: C.accent, width: 2 },
+        hovertemplate: "t = %{x:.3f}<br>g = %{y:.4f}<extra></extra>" },
+    ];
+    const layout = Object.assign(baseLayout(C), {
+      xaxis: axis(C, "<i>t</i>", { range: [-R, R] }), yaxis: axis(C, "<i>g</i><sub>λ</sub>", { range: [-R, R] }),
+      annotations: narrow() ? [] : [{ x: R * 0.98, y: k * R * 0.98 + (k === 0 ? R * 0.04 : 0), xanchor: "right", yanchor: "bottom", showarrow: false,
+        text: "傾き <i>h</i>(<i>θ</i>) の直線", font: { size: 11, color: C.ink2 } }],
+    });
+    Plotly.react("along", traces, layout, { responsive: true, staticPlot: true });
+    $("slope").textContent = k.toFixed(0);
+    const chip = $("chip");
+    if (k !== 0) { chip.innerHTML = "$x$ 軸：$g_\\lambda=t\\cos\\theta$"; chip.className = "chip out"; }
+    else { chip.innerHTML = "$|t|\\le " + (lam * Math.abs(s)).toPrecision(3) + "$ で円板に入る（微分 $0$）"; chip.className = "chip in"; }
+    typeset(chip);
+  }
+
+  function drawDeriv(C) {
+    const { th } = state;
+    const shapes = [0, 180, 360].map((v) => ({ type: "line", x0: v, x1: v, y0: -1.1, y1: 1.1, line: { color: C.ink3, width: 1, dash: "dot" } }));
+    const zeroSeg = (a, b) => ({ type: "scatter", mode: "lines", x: [a, b], y: [0, 0], line: { color: C.accent, width: 2 }, hoverinfo: "skip" });
+    const traces = [
+      zeroSeg(0, 180), zeroSeg(180, 360),
+      { type: "scatter", mode: "markers", x: [0, 180, 360], y: [0, 0, 0],
+        marker: { size: 8, color: C.surface, line: { color: C.accent, width: 2 } }, hoverinfo: "skip" },
+      { type: "scatter", mode: "markers", x: [0, 180, 360], y: [1, -1, 1],
+        marker: { size: 8, color: C.accent }, hovertemplate: "θ = %{x}°<br>h = %{y}<extra></extra>" },
+      { type: "scatter", mode: "markers", x: [th], y: [h(th)],
+        marker: { size: 12, color: C.pos, line: { color: C.surface, width: 2 } },
+        hovertemplate: "現在の θ = %{x:.1f}°<br>h = %{y}<extra></extra>" },
+    ];
+    const layout = Object.assign(baseLayout(C), {
+      xaxis: axis(C, "<i>θ</i>（度）", { range: [-10, 370], tickvals: [0, 90, 180, 270, 360] }),
+      yaxis: axis(C, "<i>h</i>(<i>θ</i>)", { range: [-1.2, 1.2], tickvals: [-1, 0, 1] }), shapes,
+    });
+    Plotly.react("deriv", traces, layout, { responsive: true, staticPlot: true });
+  }
+
+  let pending = false;
+  function render() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      if (!window.Plotly) return;
+      const C = colors();
+      drawMain(C); drawAlong(C); drawDeriv(C);
+    });
+  }
+
+  function bind(id, key, outId, fmt) {
+    const el = $(id), out = $(outId);
+    const upd = () => { state[key] = parseFloat(el.value); out.textContent = fmt(state[key]); render(); };
+    el.addEventListener("input", upd);
+    upd();
+  }
+  bind("lam", "lam", "lamOut", (v) => v.toFixed(2));
+  // θ: slider (1° steps), a number box (any value), ±1° and preset buttons, all kept in sync
+  const fmtTh = (v) => (Number.isInteger(v) ? String(v) : String(+v.toFixed(4))) + "°";
+  function setTh(v, from) {
+    if (!isFinite(v)) return;
+    state.th = v;
+    if (from !== "slider") $("th").value = String(((v % 360) + 360) % 360);
+    if (from !== "num") $("thNum").value = String(+v.toFixed(4));
+    $("thOut").textContent = fmtTh(v);
+    render();
+  }
+  $("th").addEventListener("input", () => setTh(parseFloat($("th").value), "slider"));
+  $("thNum").addEventListener("input", () => setTh(parseFloat($("thNum").value), "num"));
+  document.querySelectorAll(".throw button").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.set != null) setTh(parseFloat(b.dataset.set));
+    else setTh(Math.round((state.th + parseFloat(b.dataset.d)) * 1e4) / 1e4);
+  }));
+  setTh(0);
+  bind("R", "R", "ROut", (v) => v.toFixed(2));
+
+  function setMode(m) {
+    captureCamera();
+    state.mode = m;
+    $("v2d").setAttribute("aria-pressed", String(m === "2d"));
+    $("v3d").setAttribute("aria-pressed", String(m === "3d"));
+    if (window.Plotly) Plotly.purge("main");
+    $("main").__camHooked = false;
+    render();
+  }
+  $("more").addEventListener("click", () => {
+    const open = $("controls").classList.toggle("open");
+    $("more").setAttribute("aria-expanded", String(open));
+    $("more").textContent = "λ・表示範囲・3D/平面 " + (open ? "▴" : "▾");
+  });
+  $("v2d").addEventListener("click", () => setMode("2d"));
+  $("v3d").addEventListener("click", () => setMode("3d"));
+
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render); } catch (e) {}
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  if (window.Plotly) render();
+  else window.addEventListener("load", render);
+})();
+</script>
+</body>
+</html>
