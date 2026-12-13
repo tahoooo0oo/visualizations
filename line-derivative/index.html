@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>直線に沿った微分 g_λ</title>
+<title>各直線上で滑らかだが、方向微分が向きについて不連続な関数</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@600&display=swap">
@@ -101,12 +101,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 <body>
 <div class="wrap">
   <header>
-    <h1>直線に沿った微分 $g_\lambda$</h1>
+    <h1>各直線上で滑らかだが、方向微分が向きについて不連続な関数</h1>
     <section class="intro" aria-labelledby="intro-title">
       <h2 id="intro-title">このグラフの見方</h2>
-      <p>直線の向き $\theta$ を変えると，原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ のグラフと，$t=0$ での傾きを見比べられます．
-    傾きは $x$ 軸の正の向きで $1$，負の向きで $-1$，それ以外の向きでは $0$ です．
-    どの直線に沿っても関数は滑らかですが，原点での傾きは向き $\theta$ の関数としては不連続です．</p>
+      <p>直線の向きを $0^\circ$ にすると，$g_\lambda$ はその直線上で $t\mapsto t$ となり，原点での傾きは $1$ です．
+      「+1°」を押してみてください．直線が少し傾くと，関数は原点の近くで一定値 $0$ をとり，傾きも $0$ になります．
+      どれほど小さな角度でも同じことが起きます．</p>
     </section>
     <div class="formula"><div>$$g_\lambda(x,y)=x\,\rho\!\left(\frac{\lambda y}{x^2+y^2}\right),$$</div><div>$$\rho(u)=\begin{cases}\exp\!\left(-\dfrac{u^2}{1-u^2}\right)&(|u|<1)\\[4pt]0&(|u|\ge1)\end{cases}$$</div></div>
   </header>
