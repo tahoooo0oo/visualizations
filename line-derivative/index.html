@@ -100,6 +100,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   <header>
     <h1>直線に沿った微分 $g_\lambda$</h1>
     <div class="formula"><div>$$g_\lambda(x,y)=x\,\rho\!\left(\frac{\lambda y}{x^2+y^2}\right),$$</div><div>$$\rho(u)=\begin{cases}\exp\!\left(-\dfrac{u^2}{1-u^2}\right)&(|u|<1)\\[4pt]0&(|u|\ge1)\end{cases}$$</div></div>
+    <p>直線の向き $\theta$ を変えると，原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ のグラフと，$t=0$ での傾きを見比べられます．
+    傾きは $x$ 軸の正の向きで $1$，負の向きで $-1$，それ以外の向きでは $0$ です．
+    どの直線に沿っても関数は滑らかですが，原点での傾きは向き $\theta$ の関数としては不連続です．</p>
   </header>
 
   <section class="controls" id="controls" aria-label="パラメータ">
