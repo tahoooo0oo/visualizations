@@ -2,4 +2,4 @@
 
 数学の可視化のページを置くリポです。
 
-- [各直線上で滑らかだが、方向微分が向きについて不連続な関数](https://tahoooo0oo.github.io/visualizations/line-derivative/) — 直線の向きを変えて、原点での傾きをグラフで比べられます。
+- [Pencil diffeology で滑らかな関数の方向微分は、向きについて不連続になりうる](https://tahoooo0oo.github.io/visualizations/line-derivative/) — 原点を通る直線を回して、方向微分が変わる様子をグラフで確かめられます。
