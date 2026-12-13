@@ -39,6 +39,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   display: grid; gap: 18px;
 }
 h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+.intro { margin: .65rem 0; padding: .65rem 1rem; border-inline-start: 3px solid var(--accent); background: var(--surface); }
+.intro h2 { margin: 0 0 .25rem; font-size: 1rem; }
+.intro p { max-width: 55em; margin: 0; }
 .formula { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2.5em; overflow-x: auto; font-size: 1rem; color: var(--ink-2); margin: 4px 0 0; overflow-wrap: anywhere; }
 .formula i { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); }
 .controls {
@@ -99,10 +102,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 <div class="wrap">
   <header>
     <h1>直線に沿った微分 $g_\lambda$</h1>
-    <div class="formula"><div>$$g_\lambda(x,y)=x\,\rho\!\left(\frac{\lambda y}{x^2+y^2}\right),$$</div><div>$$\rho(u)=\begin{cases}\exp\!\left(-\dfrac{u^2}{1-u^2}\right)&(|u|<1)\\[4pt]0&(|u|\ge1)\end{cases}$$</div></div>
-    <p>直線の向き $\theta$ を変えると，原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ のグラフと，$t=0$ での傾きを見比べられます．
+    <section class="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">このグラフの見方</h2>
+      <p>直線の向き $\theta$ を変えると，原点を通る直線 $t\mapsto t(\cos\theta,\sin\theta)$ に沿った $g_\lambda$ のグラフと，$t=0$ での傾きを見比べられます．
     傾きは $x$ 軸の正の向きで $1$，負の向きで $-1$，それ以外の向きでは $0$ です．
     どの直線に沿っても関数は滑らかですが，原点での傾きは向き $\theta$ の関数としては不連続です．</p>
+    </section>
+    <div class="formula"><div>$$g_\lambda(x,y)=x\,\rho\!\left(\frac{\lambda y}{x^2+y^2}\right),$$</div><div>$$\rho(u)=\begin{cases}\exp\!\left(-\dfrac{u^2}{1-u^2}\right)&(|u|<1)\\[4pt]0&(|u|\ge1)\end{cases}$$</div></div>
   </header>
 
   <section class="controls" id="controls" aria-label="パラメータ">
